@@ -1,0 +1,3 @@
+*.pdf
+deploy/
+.DS_Store
