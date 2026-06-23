@@ -22,7 +22,7 @@ const languageButtons = document.querySelectorAll("[data-lang-target]");
 const translatableItems = document.querySelectorAll("[data-i18n]");
 const localizedImages = document.querySelectorAll("[data-src-en][data-src-zh]");
 const descriptionMeta = document.querySelector('meta[name="description"]');
-const assetVersion = "20260623-2";
+const assetVersion = "20260623-3";
 let activeLanguage = "en";
 
 function versionedAsset(source) {
@@ -175,18 +175,32 @@ if (hasGsap) {
 
   const steps = gsap.utils.toArray(".process-step");
   const processImage = document.querySelector("#process-image");
+  let activeProcessIndex = -1;
 
-  steps.forEach((step, index) => {
-    ScrollTrigger.create({
-      trigger: ".process-section",
-      start: () => `top+=${index * window.innerHeight} top`,
-      end: () => `top+=${(index + 1) * window.innerHeight} top`,
-      onEnter: () => setActiveStep(step),
-      onEnterBack: () => setActiveStep(step),
-    });
+  ScrollTrigger.create({
+    trigger: ".process-section",
+    start: "top top",
+    end: "bottom bottom",
+    scrub: true,
+    onUpdate: (self) => {
+      const index = Math.min(steps.length - 1, Math.floor(self.progress * steps.length));
+      setActiveStep(steps[index], index);
+    },
   });
 
-  function setActiveStep(activeStep) {
+  steps.forEach((step, index) => {
+    step.addEventListener("mouseenter", () => setActiveStep(step, index));
+    step.addEventListener("focusin", () => setActiveStep(step, index));
+  });
+
+  setActiveStep(steps[0], 0);
+
+  function setActiveStep(activeStep, index = steps.indexOf(activeStep)) {
+    if (!activeStep || index === activeProcessIndex) {
+      return;
+    }
+
+    activeProcessIndex = index;
     const image = activeStep.dataset.image;
     steps.forEach((step) => step.classList.toggle("is-active", step === activeStep));
 
